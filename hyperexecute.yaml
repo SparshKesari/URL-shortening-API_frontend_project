@@ -1,0 +1,34 @@
+version: "0.1"
+runson: linux
+concurrency: 5
+autosplit: true
+retryOnFailure: true
+maxRetries: 1
+globalTimeout: 120
+env:
+  LT_USERNAME: ${LT_USERNAME}
+  LT_ACCESS_KEY: ${LT_ACCESS_KEY}
+  BROWSERS: "chrome,firefox"
+  LT_BUILD: "ATF run_2124ad9173"
+cacheKey: '{{ checksum "tests/hyperexecute/requirements.txt" }}'
+cacheDirectories:
+  - .pip_cache
+  - ~/.cache/ms-playwright
+pre:
+  - mkdir -p reports
+  - pip install --cache-dir .pip_cache -r tests/hyperexecute/requirements.txt
+  - playwright install chromium firefox webkit
+runtime:
+  language: python
+  version: "3.11"
+testDiscovery:
+  type: raw
+  mode: dynamic
+  command: cat reports/pytest_selection.txt
+testRunnerCommand: PYTHONPATH=. pytest "$test" -v --tb=short --junitxml=reports/junit.xml
+mergeArtifacts: true
+uploadArtefacts:
+  - name: TestReports
+    path:
+      - reports/
+report: true
